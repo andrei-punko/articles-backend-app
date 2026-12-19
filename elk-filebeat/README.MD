@@ -8,7 +8,7 @@ From [elk-filebeat](.) folder:
 
     docker compose up
 
-## Build and start `article-backend-service` application
+## Build and start `articles-backend-app` application
 
 From project [root](..) folder:
 
@@ -26,4 +26,4 @@ From project [root](..) folder:
 
 From [elk-filebeat](.) folder:
 
-    docker-compose down --volumes
+    docker compose down --volumes

@@ -78,7 +78,7 @@ The **authors** table should not be updatable via endpoints. Feel free to popula
 
 - Maven 3
 - JDK 21
-- Docker (for the PostgreSQL Testcontainers integration test)
+- Docker (required for the PostgreSQL Testcontainers integration test and Docker Compose stacks)
 
 ## Build an application:
 
@@ -86,9 +86,13 @@ The **authors** table should not be updatable via endpoints. Feel free to popula
 mvn clean install
 ```
 
-Result `jar` placed into [target](target) folder
+Result `jar` placed into [target](target) folder.
+
+The build also runs tests, including the PostgreSQL Testcontainers integration test, so Docker must be running.
 
 ## Build Docker image with application inside:
+
+Build the application jar first (see above), then:
 
 ```bash
 docker build ./ -t articles-backend-app
@@ -121,13 +125,15 @@ Or next way, using `dev` spring profile:
     java -jar target/articles-backend-app-0.0.1-SNAPSHOT.jar \
      --spring.profiles.active=dev
 
-## Start Docker containers (application & Postgres DB) using existing images:
+## Start Docker containers (application & Postgres DB):
 
-    docker-compose up
+Build the application jar first (see above), then:
+
+    docker compose up -d
 
 ## Build images, force recreate and start Docker containers (application & Postgres DB):
 
-    docker-compose up --build --force-recreate
+    docker compose up --build --force-recreate
 
 ## Link for quick check:
 
@@ -143,7 +149,11 @@ http://localhost:8099/swagger-ui.html
 
 ## Check logs when start using Docker:
 
-    docker exec -it articles-backend-app sh
+    docker compose logs -f articles-backend-app
+
+Or open a shell in the application container:
+
+    docker compose exec articles-backend-app sh
     less /logs/spring-boot-logger.log
 
 ## Useful CURL commands
@@ -198,6 +208,8 @@ curl -i http://localhost:8099/api/v1/authors
 
 ## Run functional tests:
 
+Start the application on port 8099 first (using the `dev` profile, executable jar or Docker Compose), then:
+
     cd func-test
     ./gradlew clean build
 
@@ -205,22 +217,22 @@ Check Spock report at `func-test/build/spock-reports/index.html`
 
 ## Run performance tests:
 
-Based on https://docs.gatling.io/
+Start the application on port 8099 first. Load tests are based on https://docs.gatling.io/.
 
 ### Gradle-based:
 
     cd load-test
     ./gradlew clean build
-    java --add-opens=java.base/java.lang=ALL-UNNAMED -Dlogback.configurationFile=logback-gatling.xml -jar ./build/libs/articles-backend-app-load-test-fat.jar -s=load.WebAppLoadSimulation -rf=./build/reports/gatling
+    java --add-opens=java.base/java.lang=ALL-UNNAMED -Dlogback.configurationFile=src/main/resources/logback-gatling.xml -jar ./build/libs/articles-backend-app-load-test-fat.jar -s=load.WebAppLoadSimulation -rf=./build/reports/gatling
 
-Check report at `./load-test/build/reports/gatling/`
+Check report at `./build/reports/gatling/`
 
 ### Or Maven-based:
 
     cd load-test
-    mvn gatling:test -Dlogback.configurationFile=logback-gatling.xml
+    mvn gatling:test -Dlogback.configurationFile=src/main/resources/logback-gatling.xml
 
-Check report at `./load-test/target/gatling/`
+Check report at `./target/gatling/`
 
 Useful article on Habr: https://habr.com/ru/companies/tbank/articles/344818/
 
