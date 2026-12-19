@@ -183,7 +183,7 @@
       ],
       "targets": [
         {
-          "expr": "http_server_requests_seconds_bucket{application=\"$application\", instance=\"$instance\", le=\"0.05\"}",
+          "expr": "sum(increase(http_server_requests_seconds_bucket{application=\"$application\", instance=\"$instance\", le=\"+Inf\"}[1m])) - sum(increase(http_server_requests_seconds_bucket{application=\"$application\", instance=\"$instance\", le=\"0.05\"}[1m]))",
           "format": "table",
           "instant": true,
           "intervalFactor": 1,
@@ -661,7 +661,7 @@
       "steppedLine": false,
       "targets": [
         {
-          "expr": "topk(10, sum by(uri, method) (rate(http_server_requests_seconds_count{application=\"$application\"}[1m])))",
+          "expr": "topk(10, sum by(uri, method) (rate(http_server_requests_seconds_count{application=\"$application\", instance=\"$instance\"}[1m])))",
           "format": "time_series",
           "intervalFactor": 1,
           "legendFormat": "",
