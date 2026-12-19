@@ -78,6 +78,7 @@ The **authors** table should not be updatable via endpoints. Feel free to popula
 
 - Maven 3
 - JDK 21
+- Docker (for the PostgreSQL Testcontainers integration test)
 
 ## Build an application:
 
