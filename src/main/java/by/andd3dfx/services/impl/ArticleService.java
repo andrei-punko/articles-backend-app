@@ -4,10 +4,12 @@ import by.andd3dfx.annotations.CustomLog;
 import by.andd3dfx.dto.ArticleDto;
 import by.andd3dfx.dto.ArticleUpdateDto;
 import by.andd3dfx.exceptions.ArticleNotFoundException;
+import by.andd3dfx.exceptions.AuthorNotFoundException;
 import by.andd3dfx.mappers.ArticleMapper;
 import by.andd3dfx.persistence.dao.ArticleRepository;
 import by.andd3dfx.persistence.dao.AuthorRepository;
 import by.andd3dfx.persistence.entities.Article;
+import by.andd3dfx.persistence.entities.Author;
 import by.andd3dfx.services.IArticleService;
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -34,8 +36,11 @@ public class ArticleService implements IArticleService {
     @Transactional
     @Override
     public ArticleDto create(ArticleDto articleDto) {
+        Long authorId = articleDto.getAuthor().getId();
+        Author author = authorRepository.findById(authorId)
+            .orElseThrow(() -> new AuthorNotFoundException(authorId));
         Article entity = articleMapper.toArticle(articleDto);
-        entity.setAuthor(authorRepository.getReferenceById(articleDto.getAuthor().getId()));
+        entity.setAuthor(author);
         LocalDateTime now = LocalDateTime.now(clock);
         entity.setDateCreated(now);
         entity.setDateUpdated(now);
