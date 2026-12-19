@@ -160,6 +160,8 @@ class ArticleRepositoryCustomImplTest {
         article.setSummary(summary);
         article.setText("any text");
         article.setTimestamp(timestamp);
+        article.setDateCreated(timestamp);
+        article.setDateUpdated(timestamp);
         article.setAuthor(new Author() {{
             setId(1L);
         }});

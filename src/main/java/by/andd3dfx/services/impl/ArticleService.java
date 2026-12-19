@@ -9,6 +9,8 @@ import by.andd3dfx.persistence.dao.ArticleRepository;
 import by.andd3dfx.persistence.dao.AuthorRepository;
 import by.andd3dfx.persistence.entities.Article;
 import by.andd3dfx.services.IArticleService;
+import java.time.Clock;
+import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -26,6 +28,7 @@ public class ArticleService implements IArticleService {
     private final ArticleRepository articleRepository;
     private final AuthorRepository authorRepository;
     private final ArticleMapper articleMapper;
+    private final Clock clock;
 
     @CustomLog
     @Transactional
@@ -33,6 +36,9 @@ public class ArticleService implements IArticleService {
     public ArticleDto create(ArticleDto articleDto) {
         Article entity = articleMapper.toArticle(articleDto);
         entity.setAuthor(authorRepository.getReferenceById(articleDto.getAuthor().getId()));
+        LocalDateTime now = LocalDateTime.now(clock);
+        entity.setDateCreated(now);
+        entity.setDateUpdated(now);
         Article savedEntity = articleRepository.save(entity);
         return articleMapper.toArticleDto(savedEntity);
     }
@@ -52,6 +58,7 @@ public class ArticleService implements IArticleService {
         articleRepository.findById(id)
             .map(article -> {
                 articleMapper.toArticle(articleUpdateDto, article);
+                article.setDateUpdated(LocalDateTime.now(clock));
                 Article savedArticle = articleRepository.save(article);
                 return articleMapper.toArticleDto(savedArticle);
             }).orElseThrow(() -> new ArticleNotFoundException(id));

@@ -18,6 +18,7 @@ import by.andd3dfx.exceptions.ArticleNotFoundException;
 import by.andd3dfx.services.impl.ArticleService;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.List;
@@ -85,6 +86,9 @@ class ArticleServiceTest {
         Mockito.verify(articleMapperMock).toArticle(articleDto);
         Mockito.verify(authorRepositoryMock).getReferenceById(AUTHOR_ID);
         assertSame(author, article.getAuthor());
+        LocalDateTime expectedDate = LocalDateTime.ofInstant(fixedClock.instant(), fixedClock.getZone());
+        assertThat(article.getDateCreated(), is(expectedDate));
+        assertThat(article.getDateUpdated(), is(expectedDate));
         Mockito.verify(articleRepositoryMock).save(article);
         Mockito.verify(articleMapperMock).toArticleDto(updatedArticle);
         assertThat(result, is(updatedArticleDto));
@@ -139,6 +143,8 @@ class ArticleServiceTest {
 
         Mockito.verify(articleRepositoryMock).findById(ARTICLE_ID);
         Mockito.verify(articleMapperMock).toArticle(articleUpdateDto, article);
+        assertThat("Wrong date updated", article.getDateUpdated(),
+            is(LocalDateTime.ofInstant(fixedClock.instant(), fixedClock.getZone())));
         Mockito.verify(articleRepositoryMock).save(article);
         Mockito.verify(articleMapperMock).toArticleDto(savedArticle);
     }
