@@ -1,8 +1,6 @@
 ---
 server.name: kibana
-server.host: "0"
+server.host: "0.0.0.0"
 elasticsearch.hosts: [ "http://elasticsearch:9200" ]
-xpack.monitoring.ui.container.elasticsearch.enabled: true
- 
-elasticsearch.username: elastic
+elasticsearch.username: kibana_system
 elasticsearch.password: yourstrongpasswordhere

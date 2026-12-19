@@ -1,10 +1,9 @@
 # Used materials from https://habr.com/ru/company/otus/blog/542144/
-version: '3.2'
-
 services:
   elasticsearch:
     build:
       context: elasticsearch/
+    restart: unless-stopped
     volumes:
       - type: volume
         source: elasticsearch
@@ -13,46 +12,86 @@ services:
       - "9200:9200"
       - "9300:9300"
     environment:
-      ES_JAVA_OPTS: "-Xmx256m -Xms256m"
+      ES_JAVA_OPTS: "-Xmx512m -Xms512m"
       ELASTIC_PASSWORD: yourstrongpasswordhere
-      discovery.type: single-node
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -u elastic:yourstrongpasswordhere http://localhost:9200/_cluster/health?wait_for_status=yellow || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
     networks:
       - elk_stack
 
   logstash:
     build:
       context: logstash/
+    restart: unless-stopped
     ports:
       - "5000:5000"
       - "9600:9600"
     environment:
       LS_JAVA_OPTS: "-Xmx256m -Xms256m"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9600/_node/stats || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 40s
     networks:
       - elk_stack
     depends_on:
-      - elasticsearch
+      elasticsearch:
+        condition: service_healthy
+
+  kibana-setup:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.6.0
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        until curl -fsS -u "elastic:$$ELASTIC_PASSWORD" -X POST "http://elasticsearch:9200/_security/user/kibana_system/_password" -H "Content-Type: application/json" -d '{"password":"'"$$ELASTIC_PASSWORD"'"}' >/dev/null; do sleep 2; done
+    environment:
+      ELASTIC_PASSWORD: yourstrongpasswordhere
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      - elk_stack
+    restart: "no"
 
   kibana:
     build:
       context: kibana/
+    restart: unless-stopped
     ports:
       - "5601:5601"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:5601/api/status || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 60s
     networks:
       - elk_stack
     depends_on:
-      - elasticsearch
+      elasticsearch:
+        condition: service_healthy
+      kibana-setup:
+        condition: service_completed_successfully
 
   filebeat:
-    image: docker.elastic.co/beats/filebeat:7.5.1
-    command: filebeat -e -strict.perms=false
+    image: docker.elastic.co/beats/filebeat:9.6.0
+    restart: unless-stopped
+    command: filebeat -e --strict.perms=false
     user: root
     networks:
       - elk_stack
     volumes:
       - ./filebeat/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
-      - ../logs:/usr/share/filebeat/logs
+      - ../logs:/usr/share/filebeat/logs:ro
     depends_on:
-      - logstash
+      logstash:
+        condition: service_healthy
 
 networks:
   elk_stack:
@@ -60,4 +99,3 @@ networks:
 
 volumes:
   elasticsearch:
- 
