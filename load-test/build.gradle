@@ -1,14 +1,13 @@
 buildscript {
     ext {
-        gatling_version = '3.3.1'
-        scala_lib_version = '2.12.19'
+        gatling_version = '3.17.0'
+        scala_lib_version = '2.13.18'
     } 
 }
 
 apply plugin: 'scala'
 
 repositories {
-    mavenLocal()
     mavenCentral()
 }
 
@@ -38,7 +37,7 @@ task gatlingRun(type: JavaExec, dependsOn: build) {
             "-Dlogback.configurationFile=${logbackGatlingConfig()}"
     ]
 
-    main = "io.gatling.app.Gatling"
+    mainClass = "io.gatling.app.Gatling"
     args = ['-s', "load.WebAppLoadSimulation",
             '-sf', "${buildDir}/main/resources",
             '-bf', "${buildDir}/main/resources",

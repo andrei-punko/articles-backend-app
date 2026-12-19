@@ -12,9 +12,9 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
-    <scala.version>2.12.19</scala.version>
-    <gatling.version>3.3.1</gatling.version>
-    <gatling-plugin.version>3.9.0</gatling-plugin.version>
+    <scala.version>2.13.18</scala.version>
+    <gatling.version>3.17.0</gatling.version>
+    <gatling-plugin.version>4.23.0</gatling-plugin.version>
   </properties>
 
   <dependencies>
@@ -36,16 +36,19 @@
   </dependencies>
 
   <build>
-    <sourceDirectory>${project.basedir}/src/main</sourceDirectory>
+    <sourceDirectory>${project.basedir}/src/main/load</sourceDirectory>
 
     <plugins>
       <plugin>
-        <groupId>com.google.code.sbt-compiler-maven-plugin</groupId>
-        <artifactId>sbt-compiler-maven-plugin</artifactId>
-        <version>1.0.0</version>
+        <groupId>net.alchim31.maven</groupId>
+        <artifactId>scala-maven-plugin</artifactId>
+        <version>4.10.2</version>
+        <configuration>
+          <scalaVersion>${scala.version}</scalaVersion>
+        </configuration>
         <executions>
           <execution>
-            <id>default-sbt-compile</id>
+            <id>scala-compile</id>
             <goals>
               <goal>compile</goal>
             </goals>
