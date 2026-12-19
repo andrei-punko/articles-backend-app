@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDateTime;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Null;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -21,6 +22,7 @@ public class ArticleDto {
 
     @NotNull(message = "Title should be populated")
     @Size(min = 1, max = 100, message = "Title length must be between 1 and 100")
+    @Pattern(regexp = ".*\\S.*", message = "Title should not be blank")
     @Schema(description = "Article's title", requiredMode = Schema.RequiredMode.REQUIRED)
     private String title;
 
@@ -30,6 +32,7 @@ public class ArticleDto {
 
     @NotNull(message = "Text should be populated")
     @Size(min = 1, message = "Text length should be 1 at least")
+    @Pattern(regexp = ".*\\S.*", message = "Text should not be blank")
     @Schema(description = "Article's text", requiredMode = Schema.RequiredMode.REQUIRED)
     private String text;
 

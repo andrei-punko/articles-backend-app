@@ -192,6 +192,40 @@ class ArticleControllerTest {
     }
 
     @Test
+    public void createArticleWithBlankTitle() throws Exception {
+        ArticleDto articleDto = new ArticleDto();
+        articleDto.setTitle("   ");
+        articleDto.setSummary("Some summary value");
+        articleDto.setText("Some text");
+        AuthorDto authorDto = new AuthorDto();
+        authorDto.setId(1L);
+        articleDto.setAuthor(authorDto);
+
+        expectValidationFailedWithMessage(
+            mockMvc.perform(post("/api/v1/articles")
+                .contentType(APPLICATION_JSON)
+                .content(json(articleDto))),
+            "Title should not be blank");
+    }
+
+    @Test
+    public void createArticleWithBlankText() throws Exception {
+        ArticleDto articleDto = new ArticleDto();
+        articleDto.setTitle("Some title");
+        articleDto.setSummary("Some summary value");
+        articleDto.setText(" \t ");
+        AuthorDto authorDto = new AuthorDto();
+        authorDto.setId(1L);
+        articleDto.setAuthor(authorDto);
+
+        expectValidationFailedWithMessage(
+            mockMvc.perform(post("/api/v1/articles")
+                .contentType(APPLICATION_JSON)
+                .content(json(articleDto))),
+            "Text should not be blank");
+    }
+
+    @Test
     public void createArticleWithoutAuthor() throws Exception {
         ArticleDto articleDto = new ArticleDto();
         articleDto.setTitle("Some title");
@@ -418,6 +452,30 @@ class ArticleControllerTest {
                 .contentType(APPLICATION_JSON)
                 .content(json(articleUpdateDto))),
             "Text length should be 1 at least");
+    }
+
+    @Test
+    public void updateArticleWithBlankTitle() throws Exception {
+        ArticleUpdateDto articleUpdateDto = new ArticleUpdateDto();
+        articleUpdateDto.setTitle("   ");
+
+        expectValidationFailedWithMessage(
+            mockMvc.perform(patch("/api/v1/articles/2")
+                .contentType(APPLICATION_JSON)
+                .content(json(articleUpdateDto))),
+            "Title should not be blank");
+    }
+
+    @Test
+    public void updateArticleWithBlankText() throws Exception {
+        ArticleUpdateDto articleUpdateDto = new ArticleUpdateDto();
+        articleUpdateDto.setText("   ");
+
+        expectValidationFailedWithMessage(
+            mockMvc.perform(patch("/api/v1/articles/2")
+                .contentType(APPLICATION_JSON)
+                .content(json(articleUpdateDto))),
+            "Text should not be blank");
     }
 
     private void expectValidationFailedWithMessage(ResultActions actions, String messageSubstring) throws Exception {
