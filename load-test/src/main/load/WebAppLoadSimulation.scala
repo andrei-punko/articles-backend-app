@@ -44,31 +44,31 @@ class WebAppLoadSimulation extends Simulation {
         .post(articlesURI)
         .headers(sentHeaders)
         .body(StringBody("""{
-            |"title": "${newTitle}",
-            |"text": "${newText}",
-            |"author": { "id": "${authorId}" } }""".stripMargin)).asJson
+            |"title": "#{newTitle}",
+            |"text": "#{newText}",
+            |"author": { "id": "#{authorId}" } }""".stripMargin)).asJson
         .check(status.is(201))
         .check(jsonPath("$.id").saveAs("newArticleId"))
     )
 
     val update = feed(randomStringFeeder).exec(
       http("Update article")
-        .patch(articlesURI + "/${newArticleId}")
+        .patch(articlesURI + "/#{newArticleId}")
         .headers(sentHeaders)
-        .body(StringBody("""{ "summary": "${newSummary}" }""")).asJson
+        .body(StringBody("""{ "summary": "#{newSummary}" }""")).asJson
         .check(status.is(200))
     )
 
     val delete = exec(
       http("Delete article")
-        .delete(articlesURI + "/${newArticleId}")
+        .delete(articlesURI + "/#{newArticleId}")
         .check(status.is(204))
     )
 
     private val articlesFeeder = csv("articles.csv").random
     val read = feed(articlesFeeder).exec(
       http("Get article")
-        .get(articlesURI + "/${articleId}")
+        .get(articlesURI + "/#{articleId}")
         .check(status.is(200))
     )
 
@@ -78,7 +78,7 @@ class WebAppLoadSimulation extends Simulation {
         .get(articlesURI)
         .queryParam("size", _ => 10*(Random.nextInt(5) + 1))
         .queryParam("page", _ => Random.nextInt(10))
-        .queryParam("sort", "${sort}")
+        .queryParam("sort", "#{sort}")
         .check(status.is(200))
     )
   }
@@ -87,7 +87,7 @@ class WebAppLoadSimulation extends Simulation {
     private val authorsFeeder = csv("authors.csv").random
     val read = feed(authorsFeeder).exec(
       http("Get author")
-        .get(authorsURI + "/${authorId}")
+        .get(authorsURI + "/#{authorId}")
         .check(status.is(200))
     )
 

@@ -34,7 +34,8 @@ task gatlingRun(type: JavaExec, dependsOn: build) {
 
     classpath = sourceSets.main.runtimeClasspath
     jvmArgs = [
-            "-Dlogback.configurationFile=${logbackGatlingConfig()}"
+            "-Dlogback.configurationFile=${logbackGatlingConfig()}",
+            "--add-opens=java.base/java.lang=ALL-UNNAMED"
     ]
 
     mainClass = "io.gatling.app.Gatling"

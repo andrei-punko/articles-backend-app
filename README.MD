@@ -211,7 +211,7 @@ Based on https://docs.gatling.io/
 
     cd load-test
     ./gradlew clean build
-    java -Dlogback.configurationFile=logback-gatling.xml -jar ./build/libs/articles-backend-app-load-test-fat.jar -s=load.WebAppLoadSimulation -rf=./build/reports/gatling
+    java --add-opens=java.base/java.lang=ALL-UNNAMED -Dlogback.configurationFile=logback-gatling.xml -jar ./build/libs/articles-backend-app-load-test-fat.jar -s=load.WebAppLoadSimulation -rf=./build/reports/gatling
 
 Check report at `./load-test/build/reports/gatling/`
 

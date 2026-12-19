@@ -64,6 +64,9 @@
           <includes>
             <include>load.*</include>
           </includes>
+          <jvmArgs>
+            <jvmArg>--add-opens=java.base/java.lang=ALL-UNNAMED</jvmArg>
+          </jvmArgs>
         </configuration>
       </plugin>
     </plugins>
