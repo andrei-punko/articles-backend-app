@@ -37,8 +37,8 @@ After starting, the following services will be available:
   - Default credentials: `admin` / `admin` (override password with `GRAFANA_ADMIN_PASSWORD`)
   - Pre-configured datasource: Prometheus (UID `prometheus`)
   - Pre-configured dashboards:
-    - JVM Micrometer metrics
-    - Spring Boot throughput metrics
+    - Articles Backend — JVM & Runtime (HTTP, JVM memory/GC/threads, HikariCP, JDBC, Tomcat, Logback)
+    - Articles Backend — Throughput & SLA (throughput, latency percentiles, error rates, 50ms SLA)
   - Provisioning files are mounted read-only; data is stored in named Docker volumes
 
 ## Application metrics endpoints:
