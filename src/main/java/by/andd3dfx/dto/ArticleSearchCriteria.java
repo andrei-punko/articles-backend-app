@@ -10,6 +10,5 @@ import lombok.NoArgsConstructor;
 public class ArticleSearchCriteria {
 
     private String title;
-    private String timestamp;
     private String summary;
 }

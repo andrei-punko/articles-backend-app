@@ -3,7 +3,6 @@ package by.andd3dfx.persistence.dao;
 import by.andd3dfx.dto.ArticleSearchCriteria;
 import by.andd3dfx.dto.DeleteArticleSearchCriteria;
 import by.andd3dfx.persistence.entities.Article;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import jakarta.persistence.EntityManager;
@@ -67,10 +66,6 @@ public class ArticleRepositoryCustomImpl implements ArticleRepositoryCustom {
         }
         if (criteria.getSummary() != null) {
             predicates.add(cb.equal(plan.get("summary"), criteria.getSummary()));
-        }
-        if (criteria.getTimestamp() != null) {
-            LocalDateTime timestamp = LocalDateTime.parse(criteria.getTimestamp());
-            predicates.add(cb.greaterThan(plan.get("timestamp"), timestamp));
         }
         return predicates;
     }

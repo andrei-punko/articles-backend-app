@@ -53,39 +53,29 @@ class ArticleRepositoryCustomImplTest {
     @Test
     public void existsByCriteriaWithUserId() {
         assertThat("Wrong result for Ivan", repository.existsByCriteria(
-            new ArticleSearchCriteria("Ivan", null, null)), is(true));
+            new ArticleSearchCriteria("Ivan", null)), is(true));
         assertThat("Wrong result for Vasily", repository.existsByCriteria(
-            new ArticleSearchCriteria("Vasily", null, null)), is(true));
+            new ArticleSearchCriteria("Vasily", null)), is(true));
         assertThat("Wrong result for unknown", repository.existsByCriteria(
-            new ArticleSearchCriteria("unknown", null, null)), is(false));
+            new ArticleSearchCriteria("unknown", null)), is(false));
     }
 
     @Test
     public void existsByCriteriaWithResolution() {
         assertThat("Wrong result for HD", repository.existsByCriteria(
-            new ArticleSearchCriteria(null, null, "HD")), is(true));
+            new ArticleSearchCriteria(null, "HD")), is(true));
         assertThat("Wrong result for 4K", repository.existsByCriteria(
-            new ArticleSearchCriteria(null, null, "4K")), is(true));
+            new ArticleSearchCriteria(null, "4K")), is(true));
         assertThat("Wrong result for unknown", repository.existsByCriteria(
-            new ArticleSearchCriteria(null, null, "unknown")), is(false));
-    }
-
-    @Test
-    public void existsByCriteriaWithTimestamp() {
-        assertThat("Wrong result for e1-e2 date", repository.existsByCriteria(
-            new ArticleSearchCriteria(null, "2011-11-03T10:15:30", null)), is(true));
-        assertThat("Wrong result for e2-e3 date", repository.existsByCriteria(
-            new ArticleSearchCriteria(null, "2012-11-03T10:15:30", null)), is(true));
-        assertThat("Wrong result for future date", repository.existsByCriteria(
-            new ArticleSearchCriteria(null, "2013-11-03T10:15:30", null)), is(false));
+            new ArticleSearchCriteria(null, "unknown")), is(false));
     }
 
     @Test
     public void existsByCriteriaWithAllParams() {
-        assertThat("Wrong result for valid Ivan subscription", repository.existsByCriteria(
-            new ArticleSearchCriteria("Ivan", "2012-11-03T10:15:30", "4K")), is(true));
-        assertThat("Wrong result for expired Ivan subscription", repository.existsByCriteria(
-            new ArticleSearchCriteria("Ivan", "2012-11-03T10:15:30", "HD")), is(false));
+        assertThat("Wrong result for Ivan 4K article", repository.existsByCriteria(
+            new ArticleSearchCriteria("Ivan", "4K")), is(true));
+        assertThat("Wrong result for Vasily 4K article", repository.existsByCriteria(
+            new ArticleSearchCriteria("Vasily", "4K")), is(false));
     }
 
     @Test
@@ -98,7 +88,7 @@ class ArticleRepositoryCustomImplTest {
 
     @Test
     public void findByCriteriaWithUserId() {
-        List<Article> result = repository.findByCriteria(new ArticleSearchCriteria("Ivan", null, null));
+        List<Article> result = repository.findByCriteria(new ArticleSearchCriteria("Ivan", null));
 
         assertThat("Wrong records amount", result.size(), is(2));
         assertThat("Not found some entity", result.containsAll(Arrays.asList(entity, entity3)), is(true));
@@ -106,30 +96,22 @@ class ArticleRepositoryCustomImplTest {
 
     @Test
     public void findByCriteriaWithResolution() {
-        List<Article> result = repository.findByCriteria(new ArticleSearchCriteria(null, null, "HD"));
+        List<Article> result = repository.findByCriteria(new ArticleSearchCriteria(null, "HD"));
 
         assertThat("Wrong records amount", result.size(), is(2));
         assertThat("Not found some entity", result.containsAll(Arrays.asList(entity, entity2)), is(true));
     }
 
     @Test
-    public void findByCriteriaWithTimestamp() {
-        List<Article> result = repository.findByCriteria(new ArticleSearchCriteria(null, "2011-11-03T10:15:30", null));
-
-        assertThat("Wrong records amount", result.size(), is(2));
-        assertThat("Not found some entity", result.containsAll(Arrays.asList(entity2, entity3)), is(true));
-    }
-
-    @Test
     public void findByCriteriaWithAllParams() {
         List<Article> result = repository.findByCriteria(
-            new ArticleSearchCriteria("Ivan", "2012-11-03T10:15:30", "4K"));
+            new ArticleSearchCriteria("Ivan", "4K"));
 
         assertThat("Wrong records amount", result.size(), is(1));
         assertThat("Not found some entity", result.containsAll(Arrays.asList(entity3)), is(true));
 
         List<Article> result2 = repository.findByCriteria(
-            new ArticleSearchCriteria("Ivan", "2012-11-03T10:15:30", "HD"));
+            new ArticleSearchCriteria("Vasily", "4K"));
 
         assertThat("Wrong records amount", result2.size(), is(0));
     }
@@ -154,14 +136,13 @@ class ArticleRepositoryCustomImplTest {
         assertTrue(repository.findByCriteria(new ArticleSearchCriteria()).isEmpty());
     }
 
-    public static Article buildArticle(String title, String summary, LocalDateTime timestamp) {
+    public static Article buildArticle(String title, String summary, LocalDateTime dateTime) {
         Article article = new Article();
         article.setTitle(title);
         article.setSummary(summary);
         article.setText("any text");
-        article.setTimestamp(timestamp);
-        article.setDateCreated(timestamp);
-        article.setDateUpdated(timestamp);
+        article.setDateCreated(dateTime);
+        article.setDateUpdated(dateTime);
         article.setAuthor(new Author() {{
             setId(1L);
         }});
