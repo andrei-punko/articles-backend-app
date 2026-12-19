@@ -73,10 +73,11 @@ class PostgresIntegrationTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.totalElements", is(10)));
 
+        String longText = "Integration test text ".repeat(20);
         ArticleDto newArticle = new ArticleDto();
         newArticle.setTitle("Postgres article");
         newArticle.setSummary("Created on PostgreSQL");
-        newArticle.setText("Integration test text");
+        newArticle.setText(longText);
         AuthorDto author = new AuthorDto();
         author.setId(1L);
         newArticle.setAuthor(author);
