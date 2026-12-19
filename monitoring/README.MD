@@ -24,8 +24,14 @@ After starting, the following services will be available:
   - Scrapes metrics from application at `http://host.docker.internal:8099/actuator/prometheus`
   - Adds `application="articles-backend-app"` label to scraped metrics
   - Scrape interval: 5 seconds
-  - Alert rules: `ArticlesBackendAppDown`, `ArticlesBackendAppHighErrorRate`,
-    `ArticlesBackendAppHighLatency`, `ArticlesBackendAppHighHeapUsage`
+  - Alert rules sent to Alertmanager: `ArticlesBackendAppDown`,
+    `ArticlesBackendAppHighErrorRate`, `ArticlesBackendAppHighLatency`,
+    `ArticlesBackendAppHighHeapUsage`
+
+- **Alertmanager**: http://localhost:9093
+  - Receives Prometheus alerts and groups them by `alertname` and `application`
+  - Uses a default receiver without external notifications; add email/webhook
+    receivers in `config/alertmanager.yml` if needed
 
 - **Grafana**: http://localhost:3000
   - Default credentials: `admin` / `admin` (override password with `GRAFANA_ADMIN_PASSWORD`)
