@@ -14,7 +14,7 @@ From project [root](..) folder:
 
 From [monitoring](.) folder:
 
-    docker-compose up
+    docker compose up -d
 
 ## Services:
 
@@ -22,14 +22,18 @@ After starting, the following services will be available:
 
 - **Prometheus**: http://localhost:9090
   - Scrapes metrics from application at `http://host.docker.internal:8099/actuator/prometheus`
+  - Adds `application="articles-backend-app"` label to scraped metrics
   - Scrape interval: 5 seconds
+  - Alert rules: `ArticlesBackendAppDown`, `ArticlesBackendAppHighErrorRate`,
+    `ArticlesBackendAppHighLatency`, `ArticlesBackendAppHighHeapUsage`
 
 - **Grafana**: http://localhost:3000
-  - Default credentials: `admin` / `admin`
-  - Pre-configured datasource: Prometheus
+  - Default credentials: `admin` / `admin` (override password with `GRAFANA_ADMIN_PASSWORD`)
+  - Pre-configured datasource: Prometheus (UID `prometheus`)
   - Pre-configured dashboards:
     - JVM Micrometer metrics
     - Spring Boot throughput metrics
+  - Provisioning files are mounted read-only; data is stored in named Docker volumes
 
 ## Application metrics endpoints:
 
@@ -42,4 +46,4 @@ After starting, the following services will be available:
 
 From [monitoring](.) folder:
 
-    docker-compose down --volumes
+    docker compose down --volumes

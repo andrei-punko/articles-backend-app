@@ -1,4 +1,4 @@
 echo "Run monitoring ..."
 
 cd monitoring
-docker-compose up
+docker compose up
