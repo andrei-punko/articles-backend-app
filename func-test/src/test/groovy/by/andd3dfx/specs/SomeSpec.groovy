@@ -1,7 +1,5 @@
 package by.andd3dfx.specs
 
-import groovyx.net.http.HttpResponseException
-import org.apache.commons.lang.RandomStringUtils
 import spock.lang.Specification
 
 import static by.andd3dfx.configs.Configuration.restClient
@@ -139,13 +137,11 @@ class SomeSpec extends Specification {
         then: 'server returns 204 code'
         assert deleteResponse.status == 204
 
-        and: 'couldn\'t get deleted article by id, got 404 error instead'
-        try {
-            restClient.get(path: '/api/v1/articles/' + id)
-            throw new RuntimeException("Should not found deleted article")
-        } catch (HttpResponseException hre) {
-            assert hre.statusCode == 404
-        }
+        when: 'get deleted article by id'
+        def getResponse = restClient.get(path: '/api/v1/articles/' + id)
+
+        then: 'server returns 404 code'
+        assert getResponse.status == 404
     }
 
     def 'Update an article'() {
@@ -169,6 +165,8 @@ class SomeSpec extends Specification {
     }
 
     private static String generateRandomString(int count) {
-        return RandomStringUtils.random(count, true, true)
+        def chars = ('a'..'z') + ('A'..'Z') + ('0'..'9')
+        def random = new Random()
+        return (1..count).collect { chars[random.nextInt(chars.size())] }.join()
     }
 }
