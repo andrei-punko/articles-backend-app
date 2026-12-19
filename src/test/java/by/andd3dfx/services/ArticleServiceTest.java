@@ -2,14 +2,18 @@ package by.andd3dfx.services;
 
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.lenient;
 
 import by.andd3dfx.dto.ArticleDto;
 import by.andd3dfx.dto.ArticleUpdateDto;
+import by.andd3dfx.dto.AuthorDto;
 import by.andd3dfx.mappers.ArticleMapper;
 import by.andd3dfx.persistence.dao.ArticleRepository;
+import by.andd3dfx.persistence.dao.AuthorRepository;
 import by.andd3dfx.persistence.entities.Article;
+import by.andd3dfx.persistence.entities.Author;
 import by.andd3dfx.exceptions.ArticleNotFoundException;
 import by.andd3dfx.services.impl.ArticleService;
 import java.time.Clock;
@@ -38,6 +42,9 @@ class ArticleServiceTest {
     private ArticleRepository articleRepositoryMock;
 
     @Mock
+    private AuthorRepository authorRepositoryMock;
+
+    @Mock
     private ArticleMapper articleMapperMock;
 
     @Mock
@@ -57,18 +64,27 @@ class ArticleServiceTest {
 
     @Test
     void create() {
+        final Long AUTHOR_ID = 1L;
         ArticleDto articleDto = new ArticleDto();
+        AuthorDto authorDto = new AuthorDto();
+        authorDto.setId(AUTHOR_ID);
+        articleDto.setAuthor(authorDto);
         Article article = new Article();
+        Author author = new Author();
+        author.setId(AUTHOR_ID);
         Article updatedArticle = new Article();
         ArticleDto updatedArticleDto = new ArticleDto();
 
         Mockito.when(articleMapperMock.toArticle(articleDto)).thenReturn(article);
+        Mockito.when(authorRepositoryMock.getReferenceById(AUTHOR_ID)).thenReturn(author);
         Mockito.when(articleRepositoryMock.save(article)).thenReturn(updatedArticle);
         Mockito.when(articleMapperMock.toArticleDto(updatedArticle)).thenReturn(updatedArticleDto);
 
         ArticleDto result = articleService.create(articleDto);
 
         Mockito.verify(articleMapperMock).toArticle(articleDto);
+        Mockito.verify(authorRepositoryMock).getReferenceById(AUTHOR_ID);
+        assertSame(author, article.getAuthor());
         Mockito.verify(articleRepositoryMock).save(article);
         Mockito.verify(articleMapperMock).toArticleDto(updatedArticle);
         assertThat(result, is(updatedArticleDto));

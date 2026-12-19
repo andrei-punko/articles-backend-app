@@ -67,7 +67,7 @@ class AuthorServiceTest {
     void getAll() {
         final Author author = new Author();
         final AuthorDto authorDto = new AuthorDto();
-        final Iterable<Author> authors = Arrays.asList(author);
+        final List<Author> authors = Arrays.asList(author);
         final List<AuthorDto> authorDtoList = Arrays.asList(authorDto);
         Mockito.when(authorRepositoryMock.findAll()).thenReturn(authors);
         Mockito.when(authorMapperMock.toAuthorDto(author)).thenReturn(authorDto);

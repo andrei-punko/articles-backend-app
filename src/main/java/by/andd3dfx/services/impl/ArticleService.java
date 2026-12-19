@@ -6,6 +6,7 @@ import by.andd3dfx.dto.ArticleUpdateDto;
 import by.andd3dfx.exceptions.ArticleNotFoundException;
 import by.andd3dfx.mappers.ArticleMapper;
 import by.andd3dfx.persistence.dao.ArticleRepository;
+import by.andd3dfx.persistence.dao.AuthorRepository;
 import by.andd3dfx.persistence.entities.Article;
 import by.andd3dfx.services.IArticleService;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +24,7 @@ import java.util.List;
 public class ArticleService implements IArticleService {
 
     private final ArticleRepository articleRepository;
+    private final AuthorRepository authorRepository;
     private final ArticleMapper articleMapper;
 
     @CustomLog
@@ -30,6 +32,7 @@ public class ArticleService implements IArticleService {
     @Override
     public ArticleDto create(ArticleDto articleDto) {
         Article entity = articleMapper.toArticle(articleDto);
+        entity.setAuthor(authorRepository.getReferenceById(articleDto.getAuthor().getId()));
         Article savedEntity = articleRepository.save(entity);
         return articleMapper.toArticleDto(savedEntity);
     }

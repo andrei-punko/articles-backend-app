@@ -65,7 +65,8 @@ class ArticleMapperTest {
 
         Article article = mapper.toArticle(articleDto);
 
-        checkCompareAssertions(articleDto, article);
+        checkCompareAssertionsWithoutAuthor(articleDto, article);
+        assertThat("Author should not be mapped", article.getAuthor(), nullValue());
     }
 
     @Test

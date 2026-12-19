@@ -5,6 +5,7 @@ import by.andd3dfx.dto.ArticleUpdateDto;
 import by.andd3dfx.persistence.entities.Article;
 import java.util.List;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.mapstruct.ReportingPolicy;
@@ -18,6 +19,7 @@ public interface ArticleMapper {
 
     List<ArticleDto> toArticleDtoList(List<Article> articles);
 
+    @Mapping(target = "author", ignore = true)
     Article toArticle(ArticleDto articleDto);
 
     void toArticle(ArticleUpdateDto articleUpdateDto, @MappingTarget Article article);
