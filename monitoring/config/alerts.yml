@@ -1,0 +1,49 @@
+groups:
+  - name: articles-backend-app
+    rules:
+      - alert: ArticlesBackendAppDown
+        expr: up{job="articles-backend-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "articles-backend-app is down"
+          description: "Prometheus has been unable to scrape {{ $labels.instance }} for more than 1 minute."
+
+      - alert: ArticlesBackendAppHighErrorRate
+        expr: >
+          sum(rate(http_server_requests_seconds_count{job="articles-backend-app", status=~"5.."}[5m]))
+          /
+          clamp_min(sum(rate(http_server_requests_seconds_count{job="articles-backend-app"}[5m])), 1e-9)
+          > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High 5xx error rate"
+          description: "More than 5% of HTTP requests are failing with 5xx status codes."
+
+      - alert: ArticlesBackendAppHighLatency
+        expr: >
+          histogram_quantile(0.99,
+            sum(rate(http_server_requests_seconds_bucket{job="articles-backend-app"}[5m])) by (le)
+          ) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High p99 HTTP latency"
+          description: "p99 HTTP response time is above 1 second."
+
+      - alert: ArticlesBackendAppHighHeapUsage
+        expr: >
+          sum(jvm_memory_used_bytes{job="articles-backend-app", area="heap"})
+          /
+          clamp_min(sum(jvm_memory_max_bytes{job="articles-backend-app", area="heap"}), 1)
+          > 0.9
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High JVM heap usage"
+          description: "JVM heap usage is above 90% for more than 10 minutes."

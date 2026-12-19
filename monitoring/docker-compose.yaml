@@ -21,6 +21,7 @@ services:
       - "9090:9090"
     volumes:
       - ./config/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./config/alerts.yml:/etc/prometheus/alerts.yml:ro
       - ./prometheus:/prometheus
     extra_hosts:
       - "host.docker.internal:host-gateway"
