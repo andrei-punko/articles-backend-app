@@ -27,20 +27,27 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
 
-      - name: Run functional tests
+      - name: Start application and PostgreSQL with Docker Compose
         run: |
-          java -jar target/articles-backend-app-0.0.1-SNAPSHOT.jar --spring.profiles.active=dev > target/app.log 2>&1 &
-          APP_PID0=$!
-          trap "kill $APP_PID0" EXIT
-          for i in $(seq 1 60); do
-            if curl -s -o /dev/null http://localhost:8099/; then
+          docker compose up -d --build --force-recreate
+          for i in $(seq 1 90); do
+            if curl -fsS http://localhost:8099/actuator/health | grep -q '"status":"UP"'; then
               break
             fi
             sleep 1
           done
-          if ! curl -s -o /dev/null http://localhost:8099/; then
-            cat target/app.log
-            exit 1
-          fi
-            cd func-test
+          curl -fsS http://localhost:8099/actuator/health | grep -q '"status":"UP"'
+          docker compose ps
+
+      - name: Run functional tests
+        run: |
+          cd func-test
           ./gradlew test --console=plain
+
+      - name: Show Docker Compose logs on failure
+        if: failure()
+        run: docker compose logs --tail 200 || true
+
+      - name: Stop Docker Compose stack
+        if: always()
+        run: docker compose down --volumes --remove-orphans
