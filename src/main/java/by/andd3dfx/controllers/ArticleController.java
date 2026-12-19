@@ -38,8 +38,7 @@ public class ArticleController {
     @Operation(summary = "Create new article")
     @ApiResponses({
         @ApiResponse(responseCode = "201", description = "Article successfully created",
-            content = @Content(schema = @Schema(implementation = ArticleDto.class))),
-        @ApiResponse(responseCode = "401", description = "You are not authorized to view the resource")
+            content = @Content(schema = @Schema(implementation = ArticleDto.class)))
     })
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -55,7 +54,6 @@ public class ArticleController {
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Article successfully retrieved",
             content = @Content(schema = @Schema(implementation = ArticleDto.class))),
-        @ApiResponse(responseCode = "401", description = "You are not authorized to view the resource"),
         @ApiResponse(responseCode = "404", description = "Article not found"),
     })
     @GetMapping("/{id}")
@@ -70,7 +68,6 @@ public class ArticleController {
     @Operation(summary = "Update article")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Article successfully updated"),
-        @ApiResponse(responseCode = "401", description = "You are not authorized to view the resource"),
         @ApiResponse(responseCode = "404", description = "Article not found"),
     })
     @PatchMapping("/{id}")
@@ -88,7 +85,6 @@ public class ArticleController {
     @Operation(summary = "Delete article by id")
     @ApiResponses({
         @ApiResponse(responseCode = "204", description = "Article successfully deleted"),
-        @ApiResponse(responseCode = "401", description = "You are not authorized to view the resource"),
         @ApiResponse(responseCode = "404", description = "Article not found"),
     })
     @DeleteMapping("/{id}")
@@ -103,8 +99,7 @@ public class ArticleController {
 
     @Operation(summary = "Read articles paged")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "Articles successfully retrieved"),
-        @ApiResponse(responseCode = "401", description = "You are not authorized to view the resource")
+        @ApiResponse(responseCode = "200", description = "Articles successfully retrieved")
     })
     @GetMapping
     public Slice<ArticleDto> readArticlesPaged(

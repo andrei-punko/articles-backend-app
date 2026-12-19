@@ -27,7 +27,6 @@ public class AuthorController {
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Author successfully retrieved",
             content = @Content(schema = @Schema(implementation = AuthorDto.class))),
-        @ApiResponse(responseCode = "401", description = "You are not authorized to view the resource"),
         @ApiResponse(responseCode = "404", description = "Author not found"),
     })
     @GetMapping("/{id}")
@@ -40,8 +39,7 @@ public class AuthorController {
     @Operation(summary = "Get all authors")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Authors successfully retrieved",
-            content = @Content(schema = @Schema(implementation = AuthorDto.class))),
-        @ApiResponse(responseCode = "401", description = "You are not authorized to view the resource")
+            content = @Content(schema = @Schema(implementation = AuthorDto.class)))
     })
     @GetMapping
     public List<AuthorDto> readAuthors() {
