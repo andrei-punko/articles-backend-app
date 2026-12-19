@@ -12,3 +12,13 @@ body {
     -moz-border-radius: 5px;
     border-radius: 5px;
 }
+
+#conversation {
+    display: none;
+}
+
+pre.log-json {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+}

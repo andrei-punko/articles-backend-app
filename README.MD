@@ -238,8 +238,9 @@ Useful article on Habr: https://habr.com/ru/companies/tbank/articles/344818/
 
 ## Check Web-Sockets functionality:
 
-Just open page http://localhost:8099 and click `Connect`.  
-Check heartbeat logs in browser developer console.
+Open page http://localhost:8099 and click `Connect`.
+The page subscribes to `/topic/logs` and shows live method-call records triggered by article creation, update, and deletion.
+Check STOMP frames and heartbeat logs in the browser developer console.
 
 ## Start monitoring stack (Prometheus & Grafana):
 
